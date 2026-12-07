@@ -1,0 +1,55 @@
+# Fork-only proof workflow. Not part of any upstream change.
+name: proof-e2e-repeat
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Full commit sha to test
+        required: true
+      tests:
+        description: e2e test path for test/e2e/run.sh (for example basic/timeout)
+        required: true
+      count:
+        description: Repeats
+        required: true
+        default: '10'
+
+permissions:
+  contents: read
+
+jobs:
+  repeat:
+    name: repeat e2e test (Linux, Node.js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install pnpm and dependencies
+        uses: apify/actions/pnpm-install@v1.1.2
+      - name: Build
+        run: pnpm run build
+      - name: Run the e2e test N times
+        env:
+          TESTS: ${{ inputs.tests }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          passed=0
+          failed=0
+          for i in $(seq 1 "$COUNT"); do
+            if ./test/e2e/run.sh --no-build "$TESTS"; then
+              passed=$((passed + 1))
+            else
+              failed=$((failed + 1))
+            fi
+          done
+          echo "repeats: $passed passed, $failed failed of $COUNT"
+          echo "repeats: $passed passed, $failed failed of $COUNT" >> "$GITHUB_STEP_SUMMARY"
+          [ "$failed" -eq 0 ]
