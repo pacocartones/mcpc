@@ -105,6 +105,12 @@ assert_success
 assert_json "$STDOUT" '.completion.values == ["140", "1400", "1410", "1420", "1430", "1440", "1450", "1460", "1470", "1480", "1490"]'
 test_pass
 
+test_case "number-like text is completed as typed"
+run_mcpc --json "$SESSION" completion-complete prompt summarize maxLength:=1e1
+assert_success
+assert_json "$STDOUT" '.completion.values == []'
+test_pass
+
 # =============================================================================
 # Resource template variables
 # =============================================================================
