@@ -812,8 +812,8 @@ Arguments:
   Inline JSON         mcpc @<session> prompts-get summarize '{"style":"brief"}'
   Stdin pipe          echo '{"style":"brief"}' | mcpc @<session> prompts-get summarize
 
-  Values are auto-parsed: strings, numbers, booleans, JSON objects/arrays.
-  To force a string, wrap in quotes: id:='"123"'
+  Values are always sent as strings: `count:=10` sends "10", and a JSON object
+  or array is sent as its JSON text.
 
 JSON output (--json):
   `GetPromptResult` object:

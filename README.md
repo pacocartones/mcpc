@@ -307,7 +307,8 @@ cat args.json | mcpc @session tools-call <tool-name>
 (`count:=10` → number, `enabled:=true` → boolean, `cfg:='{"k":"v"}'` → object); anything
 else is a string (`greeting:=hello` → `"hello"`). Force a string literal with JSON quotes:
 `id:='"123"'`. Inline JSON (an object) is detected when the first arg starts with `{`. Stdin is
-read when no positional args are given and input is piped.
+read when no positional args are given and input is piped. `prompts-get` arguments are always
+strings, so there a value is sent as typed (`version:=1.10` → `"1.10"`).
 
 **Pitfalls:** no spaces around `:=` (use `query:=hello world`, not `query := ...`); quote
 the whole argument when it contains shell expansions (`"query:=${VAR}"`). For complex
