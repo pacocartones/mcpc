@@ -105,6 +105,12 @@ assert_contains "$STDOUT" "summarize"
 assert_contains "$STDOUT" "50"
 test_pass
 
+test_case "prompts-get sends number-like values as typed"
+run_xmcpc "$SESSION" prompts-get greeting name:=1.10
+assert_success
+assert_contains "$STDOUT" "Hey 1.10!"
+test_pass
+
 test_case "prompts-get --json returns valid JSON"
 run_mcpc --json "$SESSION" prompts-get greeting name:=Test
 assert_success
