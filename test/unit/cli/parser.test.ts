@@ -643,6 +643,17 @@ describe('readCommandArgs', () => {
     await expect(readCommandArgs(['{"a":[1]}'])).resolves.toEqual({ a: [1] });
   });
 
+  it('keeps the typed text of key:=value pairs for string-only arguments', async () => {
+    const args = ['version:=1.10', 'commit:=4157e10', 'cfg:={"a": 1.0}', 'ok:=true', 'id:="1.10"'];
+    await expect(readCommandArgs(args, { stringValues: true })).resolves.toEqual({
+      version: '1.10',
+      commit: '4157e10',
+      cfg: '{"a": 1.0}',
+      ok: 'true',
+      id: '1.10',
+    });
+  });
+
   it('returns no arguments on a TTY with nothing positional', async () => {
     Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
     await expect(readCommandArgs(undefined)).resolves.toEqual({});
