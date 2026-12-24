@@ -41,7 +41,6 @@ Security hardening for sessions, stdio servers, OAuth and x402, a per-session x4
 
 ### Fixed
 
-- `prompts-get` and `completion-complete` now send `key:=value` text as typed. Before, a value that looks like a number was rewritten: `version:=1.10` was sent as `1.1`, and a commit id like `4157e10` as `41570000000000`.
 - The `--json` help of `mcpc grep` and `mcpc <@session> grep` now describes the object they print (`{ sessions, totalMatches }`, not an array of per-session results), and the one of `mcpc clean` lists `orphanedSockets` and `affectedSessions`.
 - Config files and `--schema` files saved with a UTF-8 byte order mark (Windows PowerShell 5.1, older Notepad) now load instead of failing as invalid JSON.
 - `mcpc login` no longer hangs after a successful login when the callback URL was pasted and stdin is a pipe that stays open (an agent harness, `ssh -T`, `docker exec -i`).
