@@ -67,8 +67,8 @@ export async function complete(
     args?: string[];
   }
 ): Promise<void> {
-  // Completion arguments are string-only on the wire, so values are sent as text
-  const args = stringifyArgValues(await readCommandArgs(options.args, { stringValues: true }));
+  // Completion arguments are string-only on the wire, so auto-parsed values go back to text
+  const args = stringifyArgValues(await readCommandArgs(options.args));
   const params = buildCompleteParams(refType, ref, args);
 
   await withMcpClient(target, options, async (client, _context) => {
