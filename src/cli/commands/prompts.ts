@@ -41,8 +41,10 @@ export async function getPrompt(
     args?: string[];
   }
 ): Promise<void> {
-  // Prompt arguments are string-only on the wire, so auto-parsed values go back to text
-  const promptArgs = stringifyArgValues(await readCommandArgs(options.args));
+  // Prompt arguments are string-only on the wire, so values are sent as text
+  const promptArgs = stringifyArgValues(
+    await readCommandArgs(options.args, { stringValues: true })
+  );
 
   await withMcpClient(target, options, async (client, _context) => {
     const result = await client.getPrompt(name, promptArgs);

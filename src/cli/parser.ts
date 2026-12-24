@@ -607,10 +607,15 @@ function autoParseValue(value: string): unknown {
  * 2. Key:=value pairs: key:=value (auto-parsed as JSON or string)
  *
  * @param args - Array of positional argument strings
+ * @param options.stringValues - Keep the text of key:=value pairs as typed (JSON strings are
+ *   still unquoted), for MCP methods whose arguments are string-only
  * @returns Parsed arguments as key-value object
  * @throws ClientError if arguments are invalid
  */
-export function parseCommandArgs(args: string[] | undefined): Record<string, unknown> {
+export function parseCommandArgs(
+  args: string[] | undefined,
+  options?: { stringValues?: boolean }
+): Record<string, unknown> {
   if (!args || args.length === 0) {
     return {};
   }
@@ -656,7 +661,9 @@ export function parseCommandArgs(args: string[] | undefined): Record<string, unk
     }
 
     // Auto-parse: try JSON, fallback to string
-    setOwnProperty(parsedArgs, key, autoParseValue(rawValue));
+    const value = autoParseValue(rawValue);
+    const keepText = options?.stringValues && typeof value !== 'string';
+    setOwnProperty(parsedArgs, key, keepText ? rawValue : value);
   }
 
   return parsedArgs;
@@ -720,10 +727,11 @@ export async function readStdinArgs(): Promise<Record<string, unknown>> {
  * Single home for the rule so the three commands cannot drift apart.
  */
 export async function readCommandArgs(
-  args: string[] | undefined
+  args: string[] | undefined,
+  options?: { stringValues?: boolean }
 ): Promise<Record<string, unknown>> {
   if (args && args.length > 0) {
-    return parseCommandArgs(args);
+    return parseCommandArgs(args, options);
   }
   if (hasStdinData()) {
     return await readStdinArgs();
@@ -732,9 +740,9 @@ export async function readCommandArgs(
 }
 
 /**
- * Coerce auto-parsed argument values to strings for the MCP methods whose arguments
- * are string-only (`prompts/get`, `completion/complete`): a value that was parsed as a
- * number, boolean, object or array is serialized back to JSON text.
+ * Coerce argument values to strings for the MCP methods whose arguments are string-only
+ * (`prompts/get`, `completion/complete`): a number, boolean, object or array from inline
+ * JSON or stdin is serialized back to JSON text.
  */
 export function stringifyArgValues(args: Record<string, unknown>): Record<string, string> {
   const result: Record<string, string> = {};
